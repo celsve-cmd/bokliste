@@ -1,0 +1,46 @@
+1. Eksempel på et bibliotek og et rammeverk. Hvem styrer når applikasjonskoden kjøres?
+--Med et bibliotek er det min kode som styrer, mens med et rammeverk er det rammeverket som kaller på koden min.
+
+2. Hvorfor kan React kalles både et UI-bibliotek og noe rammeverkslignende?
+--React beskriver seg selv som et bibliotek for brukergrensesnitt, siden det ikke har innebygd routing eller en komplett applikasjonsarkitektur
+(React Router må installeres separat dersom man skal bruke dette). 
+Likevel har React rammeverksegenskaper: React kaller komponentfunksjonene og bestemmer når de rendres, state behandles som snapshots og endres med setterfunksjoner,
+og hooks har regler for hvor de kan brukes. 
+
+3. Hovedstol og renter i eksempelet med duplisert boklogikk?
+--Hovedstolen er arbeidet med å samle den dupliserte boklogikken på ett felles sted, for eksempel i én testbar funksjon.
+Rentene er ekstraarbeidet jeg betaler hver gang jeg må endre eller rette den samme koden i flere kopier, teste flere varianter og huske å holde dem synkronisert,
+helt til gjelden er betalt ned.
+
+4. Når er det fornuftig å akseptere teknisk gjeld? Hva kan vi gjøre for å redusere den?
+--Det kan være fornuftig når gjelden er bevisst, for eksempel for å rekke en frist eller bygge en prototype, eller når appen bare skal brukes én gang og aldri endres.
+Jeg reduserer den ved å refaktorere (for eksempel samle duplisert kode i rene funksjoner), legge til relevante tester og forbedre arkitekturen.
+Jeg trenger ikke betale ned alt med en gang, men heller prioritere områder som ofte endres, skaper feil eller hindrer videre arbeid.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Hvilken kode fra Frameworkless-appen kunne vi gjenbrukt uendret i en React-app? Hva måtte vi erstattet?
+--Ren domenelogikk kan gjenbrukes uendret: typer og rene funksjoner som update, og beregninger som ikke berører DOM, slik som toggleBookRead i boklista.
+Det som må erstattes, er DOM-koden og kontrollflyten: render, dispatch og manuell DOM-oppdatering. React overtar den delen og kaller komponentfunksjonene selv.
+
+
+Finn det som tilsvarer v-if og v-for.
+--v-if tilsvarer ternary (betingelse ? A : B) eller && i JSX (for eksempel visibleBooks.length === 0 ? ... : ...)
+v-for tilsvarer .map(...) med key, som i visibleBooks.map(book => <li key={book.id}>...)
+
+
+To ulike måter å lese en verdi fra et inputfelt.
+--Tekstfeltet bruker event.target.value i onChange, mens avkrysningsboksen bruker event.target.checked.
+Begge brukes som kontrollerte inputs: state bestemmer hva feltet viser, og onChange sender den nye verdien tilbake til state.
+
+
+Hvorfor bruker den siste avkrysningsboksen bokas ID?
+--Lista kan være filtrert, og rekkefølgen endres når bøker forsvinner eller kommer til.
+ID-en identifiserer nøyaktig riktig bok uansett hvor i lista den står, mens en posisjon i den viste lista kunne pekt på feil bok.
+key={book.id} gjør også at React kjenner igjen samme bok når den flytter seg.
+
+
+Hvorfor trenger ikke unreadCount egen state?
+--Fordi den kan alltid beregnes fra books (books.length - readCount), akkurat som readCount.
+Hadde jeg lagret den i useState, måtte jeg holdt den synkronisert for hånd.
+Avledede verdier beregnes derfor direkte under rendering.
